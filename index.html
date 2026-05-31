@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Quest Tracker — The Sovereign Nomad</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f4f1;color:#1a1a1a;padding:1.5rem;min-height:100vh}
+.app{max-width:720px;margin:0 auto}
+.hero{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:14px;padding:1.1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px}
+.ava{width:46px;height:46px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.h-name{font-size:17px;font-weight:600}.h-sub{font-size:12px;color:#888;margin-top:2px}
+.xp-bar{width:140px;height:7px;border-radius:4px;background:rgba(0,0,0,0.1);overflow:hidden}
+.xp-fill{height:100%;border-radius:4px;background:#7F77DD;transition:width 0.4s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.stat{background:#fff;border-radius:10px;padding:0.7rem 0.9rem;border:0.5px solid rgba(0,0,0,0.07)}
+.stat .n{font-size:20px;font-weight:600}.stat .l{font-size:11px;color:#888;margin-top:2px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:6px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{font-size:12px;padding:5px 12px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;cursor:pointer;color:#666;transition:all 0.15s}
+.tab.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.tab:hover:not(.on){background:#f0f0f0}
+.undo-btn{font-size:12px;padding:5px 12px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;cursor:pointer;color:#7F77DD;font-weight:500}
+.undo-btn:disabled{opacity:0.3;cursor:default}
+.sec{font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.07em;margin:1.1rem 0 0.5rem}
+.ql{display:flex;flex-direction:column;gap:5px}
+.qr{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:0.7rem 1rem;display:flex;align-items:flex-start;gap:10px}
+.qr.done{opacity:0.38}.qr.done .qn{text-decoration:line-through}
+.qr.suspended{opacity:0.5;border-style:dashed}
+.qr.abandoned{opacity:0.35;border-color:rgba(226,75,74,0.3)}.qr.abandoned .qn{text-decoration:line-through;color:#aaa}
+.q-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:1px}
+.chk{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.18);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:4px;transition:all 0.15s}
+.chk.on{background:#1D9E75;border-color:#1D9E75}
+.chk.on::after{content:'';display:block;width:5px;height:8px;border:1.5px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+.qi{flex:1;min-width:0}
+.qn{font-size:13px;font-weight:500;line-height:1.3;cursor:pointer;border-radius:4px;padding:1px 3px;margin:-1px -3px}
+.qn:hover{background:rgba(0,0,0,0.04)}
+.qs{font-size:11px;color:#999;margin-top:1px;cursor:pointer;padding:1px 3px;border-radius:4px}
+.qs:hover{background:rgba(0,0,0,0.04)}
+.bdg{display:inline-block;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:500;margin-top:5px}
+.status-pill{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500;margin-left:5px;vertical-align:middle}
+.pill-suspended{background:#FAEEDA;color:#633806}
+.pill-abandoned{background:#FCEBEB;color:#791F1F}
+.inline-edit{font-size:13px;font-weight:500;border:0.5px solid #7F77DD;border-radius:5px;padding:3px 7px;outline:none;background:#fff;color:#1a1a1a;width:100%;margin-bottom:4px}
+.inline-edit-sub{font-size:11px;border:0.5px solid rgba(0,0,0,0.2);border-radius:5px;padding:3px 7px;outline:none;background:#fff;color:#555;width:100%;margin-bottom:5px}
+.edit-actions{display:flex;gap:5px;margin-bottom:4px}
+.ea-btn{font-size:11px;padding:3px 10px;border-radius:5px;border:0.5px solid rgba(0,0,0,0.15);background:transparent;cursor:pointer;color:#555}
+.ea-btn.save{background:#7F77DD;color:#fff;border-color:#7F77DD}
+.pr{display:flex;align-items:center;gap:7px;margin-top:5px}
+.pb{height:4px;border-radius:2px;background:rgba(0,0,0,0.1);overflow:hidden;width:80px}
+.pf{height:100%;border-radius:2px}
+.pi{width:44px;font-size:11px;padding:2px 5px;border:0.5px solid rgba(0,0,0,0.15);border-radius:5px;background:#f5f4f1;color:#1a1a1a}
+.actions{display:flex;gap:3px;flex-shrink:0;margin-top:2px;position:relative}
+.act-btn{font-size:11px;color:#bbb;background:transparent;border:none;cursor:pointer;padding:2px 5px;border-radius:4px}
+.act-btn:hover{background:#f0f0f0;color:#555}
+.menu{display:none;position:absolute;right:0;top:24px;background:#fff;border:0.5px solid rgba(0,0,0,0.15);border-radius:10px;padding:5px;min-width:145px;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,0.08)}
+.menu.open{display:block}
+.mi{font-size:12px;padding:7px 11px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;color:#1a1a1a}
+.mi:hover{background:#f5f4f1}
+.mi.danger{color:#e24b4a}.mi.danger:hover{background:#fff0f0}
+.mdiv{height:0.5px;background:rgba(0,0,0,0.08);margin:4px 0}
+.add-r{display:flex;gap:6px;margin-top:8px}
+.add-i{flex:1;font-size:13px;padding:7px 10px;border:0.5px solid rgba(0,0,0,0.13);border-radius:8px;background:#fff;color:#1a1a1a;outline:none}
+.add-i:focus{border-color:rgba(0,0,0,0.3)}
+.add-b{font-size:12px;padding:7px 14px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;cursor:pointer;color:#444;white-space:nowrap;font-weight:500}
+.add-b:hover{background:#f0f0f0}
+.sc{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:0.85rem 1rem;margin-bottom:6px}
+.sct{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.sk-left{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
+.sn{font-size:13px;font-weight:500;cursor:pointer;border-radius:4px;padding:1px 3px;margin:-1px -3px}
+.sn:hover{background:rgba(0,0,0,0.04)}
+.ss{font-size:11px;color:#999;margin-top:1px;cursor:pointer;padding:1px 3px;border-radius:4px}
+.ss:hover{background:rgba(0,0,0,0.04)}
+.phs{display:flex;gap:3px}
+.ph{flex:1;height:26px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#ccc;background:#fafafa;cursor:pointer;white-space:nowrap;padding:0 4px;transition:all 0.15s}
+.ph:hover{background:#f0f0f0;color:#666}
+.ph.pn.on{background:#F1EFE8;color:#444441;border-color:#B4B2A9}
+.ph.pp.on{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.ph.pi2.on{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.ph.pd.on{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.wl{font-size:11px;color:#999;margin-top:7px}.wl strong{color:#1a1a1a;font-weight:500}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.rc{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:0.7rem 1rem;display:flex;align-items:center;gap:9px;cursor:pointer;transition:border-color 0.2s}
+.rc:hover{border-color:rgba(0,0,0,0.2)}
+.rc.v{border-color:#1D9E75;background:#f6fdf9}.rc.v .rn{color:#085041}
+.rn{font-size:13px;font-weight:500}.rsb{font-size:10px;color:#aaa}
+.br{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:0.6rem 1rem;display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.bn{font-size:11px;color:#ccc;width:14px}.bt2{font-size:13px;flex:1}
+.br.done .bt2{text-decoration:line-through;opacity:0.4}
+.dtg{font-size:10px;background:#EAF3DE;color:#27500A;padding:2px 7px;border-radius:5px;font-weight:500}
+.arr{font-size:11px;color:#ccc;margin:1px 0 1px 28px}
+.mn{width:20px;height:20px;border-radius:50%;background:#7F77DD;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0;margin-top:4px}
+.cs{background:#fafafa;border:0.5px dashed rgba(0,0,0,0.13);border-radius:10px;padding:0.8rem 1rem;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cs-n{font-size:13px;font-weight:500}.cs-s{font-size:11px;color:#aaa;font-style:italic;margin-top:2px}
+.nta{width:100%;min-height:70px;font-size:12px;border:0.5px solid rgba(0,0,0,0.12);border-radius:8px;padding:7px 10px;background:#fff;color:#1a1a1a;resize:vertical;font-family:system-ui,sans-serif;margin-top:5px;outline:none}
+.sv{font-size:12px;padding:5px 13px;border-radius:7px;border:0.5px solid rgba(0,0,0,0.15);background:#fff;cursor:pointer;margin-top:5px;color:#444;font-weight:500}
+.sv:hover{background:#f0f0f0}
+.toast{font-size:12px;padding:6px 14px;border-radius:8px;opacity:0;transition:opacity 0.3s;pointer-events:none;display:inline-block;font-weight:500;position:fixed;bottom:20px;right:20px}
+.toast.show{opacity:1}
+.toast.green{background:#1D9E75;color:#fff}
+.toast.purple{background:#7F77DD;color:#fff}
+.tab-content{display:none}.tab-content.on{display:block}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}.phs{flex-wrap:wrap}.ph{min-width:calc(50% - 2px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hero">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="ava">⚔️</div>
+    <div><div class="h-name">The Sovereign Nomad</div><div class="h-sub">Explorer · Creator · Healer of Self · 2026</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="xp-bar"><div class="xp-fill" id="xpf" style="width:0%"></div></div>
+    <span style="font-size:12px;color:#888" id="xpl">0%</span>
+  </div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n" id="sc">0</div><div class="l">Completed</div></div>
+  <div class="stat"><div class="n" id="st">0</div><div class="l">Active</div></div>
+  <div class="stat"><div class="n" id="sb">0/6</div><div class="l">Books</div></div>
+  <div class="stat"><div class="n" id="sr">0/4</div><div class="l">Regions</div></div>
+</div>
+<div class="topbar">
+  <div class="tabs">
+    <button class="tab on" onclick="T('quests')">Quests</button>
+    <button class="tab" onclick="T('skills')">Skills</button>
+    <button class="tab" onclick="T('engine')">Engine</button>
+    <button class="tab" onclick="T('artifacts')">Artifacts</button>
+    <button class="tab" onclick="T('world')">World</button>
+    <button class="tab" onclick="T('codex')">Codex</button>
+    <button class="tab" onclick="T('future')">Coming soon</button>
+  </div>
+  <button class="undo-btn" id="undo-btn" onclick="undo()" disabled>↩ Undo</button>
+</div>
+<div id="tab-quests" class="tab-content on">
+  <div class="sec">⚡ Main quests</div><div id="l-main"></div>
+  <div class="sec">🌿 Personal arc</div><div id="l-personal" class="ql"></div>
+  <div class="add-r"><input class="add-i" id="ai-personal" placeholder="Add personal arc quest..."><button class="add-b" onclick="addQ('personal')">+ Add</button></div>
+  <div class="sec">🗺️ Side quests</div><div id="l-side" class="ql"></div>
+  <div class="add-r"><input class="add-i" id="ai-side" placeholder="Add side quest..."><button class="add-b" onclick="addQ('side')">+ Add</button></div>
+  <div class="sec">⚙️ Passive buffs</div><div id="l-buffs" class="ql"></div>
+  <div class="add-r"><input class="add-i" id="ai-buffs" placeholder="Add passive buff..."><button class="add-b" onclick="addQ('buffs')">+ Add</button></div>
+</div>
+<div id="tab-skills" class="tab-content">
+  <div class="sec">🧠 Skill tree</div><div id="l-skills"></div>
+  <div class="add-r"><input class="add-i" id="ai-skills" placeholder="Add skill..."><button class="add-b" onclick="addSk('skills')">+ Add</button></div>
+</div>
+<div id="tab-engine" class="tab-content">
+  <div class="sec">💰 Economic engine</div><div id="l-engine"></div>
+  <div class="add-r"><input class="add-i" id="ai-engine" placeholder="Add engine item..."><button class="add-b" onclick="addSk('engine')">+ Add</button></div>
+</div>
+<div id="tab-artifacts" class="tab-content">
+  <div class="sec">🏺 Artifacts & upgrades</div><div id="l-artifacts" class="ql"></div>
+  <div class="add-r"><input class="add-i" id="ai-artifacts" placeholder="Add artifact..."><button class="add-b" onclick="addQ('artifacts')">+ Add</button></div>
+</div>
+<div id="tab-world" class="tab-content">
+  <div class="sec">✈️ World map — click to mark visited</div>
+  <div class="rg" id="l-regions"></div>
+  <div class="add-r" style="margin-top:8px"><input class="add-i" id="ai-region" placeholder="Add region (e.g. 🇯🇵 Japan)"><button class="add-b" onclick="addReg()">+ Add</button></div>
+  <div class="sec">Notes</div>
+  <textarea class="nta" id="wnotes" placeholder="Travel plans, dates, ideas..."></textarea>
+  <button class="sv" onclick="saveN()">Save notes</button>
+</div>
+<div id="tab-codex" class="tab-content">
+  <div class="sec">📚 Lore codex</div><div id="l-books"></div>
+  <div class="add-r"><input class="add-i" id="ai-book" placeholder="Add book..."><button class="add-b" onclick="addBk()">+ Add</button></div>
+</div>
+<div id="tab-future" class="tab-content">
+  <div class="sec">🔒 Expansion systems — coming soon</div>
+  <div class="cs"><div style="font-size:20px">👥</div><div><div class="cs-n">Companion system</div><div class="cs-s">Party members, roles & loyalty quests</div></div></div>
+  <div class="cs"><div style="font-size:20px">💀</div><div><div class="cs-n">Boss fights & antagonists</div><div class="cs-s">The forces pushing back this season</div></div></div>
+  <div class="cs"><div style="font-size:20px">🏆</div><div><div class="cs-n">Legacy & end-game condition</div><div class="cs-s">The December 31 victory screen</div></div></div>
+</div>
+<div class="toast green" id="toast">Saved!</div>
+</div>
+<script>
+const SK='q2026v8';
+const PH=['Not started','Preparation','In progress','Completed'];
+const PC=['pn','pp','pi2','pd'];
+let hist=[],editingId=null;
+const DL={
+  main:[
+    {id:'m1',name:'The Spanish Stronghold',sub:'Buy & rent house in South Spain',badge:'Financial',bc:'#FAEEDA',bt:'#633806',icon:'🏠',ic:'#FAEEDA'},
+    {id:'m2',name:'The Great Escape',sub:'Quit job — unlock freedom arc',badge:'Liberation',bc:'#E1F5EE',bt:'#085041',icon:'🚪',ic:'#E1F5EE'},
+    {id:'m3',name:'The Southern Odyssey',sub:'Gap year — Australia base camp',badge:'Exploration',bc:'#E6F1FB',bt:'#0C447C',icon:'🌏',ic:'#E6F1FB'}
+  ],
+  personal:[
+    {id:'p1',name:'The Vulnerability Quest',sub:'Dating & relationships',badge:'Heart',bc:'#FBEAF0',bt:'#72243E',icon:'❤️',ic:'#FBEAF0'},
+    {id:'p2',name:'Inner Sanctum',sub:'Self-love, acceptance & healing',badge:'Soul',bc:'#FBEAF0',bt:'#72243E',icon:'🪞',ic:'#FBEAF0'},
+    {id:'p3',name:'Guardian of the Deep',sub:'Marine conservationist volunteer',badge:'Purpose',bc:'#EAF3DE',bt:'#27500A',icon:'🐠',ic:'#EAF3DE'},
+    {id:'p4',name:'100 Reels Challenge',sub:'Self-expression',badge:'Creator',bc:'#FAECE7',bt:'#712B13',icon:'🎬',ic:'#FAECE7',prog:true,total:100,cur:10}
+  ],
+  side:[
+    {id:'s1',name:'Yes, And...',sub:'Improv class',badge:'Social',bc:'#EEEDFE',bt:'#3C3489',icon:'🎭',ic:'#EEEDFE'},
+    {id:'s2',name:'Leap of Faith',sub:"World's highest bungee jump",badge:'Extreme',bc:'#FAECE7',bt:'#712B13',icon:'🌉',ic:'#FAECE7'},
+    {id:'s3',name:'Thousand Islands Dive',sub:'Qiandaohu diving',badge:'Exploration',bc:'#E6F1FB',bt:'#0C447C',icon:'🤿',ic:'#E6F1FB'},
+    {id:'s4',name:'The Aurora Encounter',sub:'See the northern lights',badge:'Wonder',bc:'#E1F5EE',bt:'#085041',icon:'🌌',ic:'#E1F5EE'},
+    {id:'s5',name:'The Pitch Stage',sub:'Pitch your friend event',badge:'Social',bc:'#FAEEDA',bt:'#633806',icon:'🎤',ic:'#FAEEDA'},
+    {id:'s6',name:'The Silent Weekend',sub:'Meditation retreat',badge:'Mind',bc:'#EEEDFE',bt:'#3C3489',icon:'🧘',ic:'#EEEDFE'},
+    {id:'s7',name:'Nanjing Night Camp',sub:'Nanjing Zoo camping',badge:'Adventure',bc:'#EAF3DE',bt:'#27500A',icon:'🌙',ic:'#EAF3DE'},
+    {id:'s8',name:'Roots & Remembrance',sub:'Mingqing plant tree',badge:'Legacy',bc:'#E1F5EE',bt:'#085041',icon:'🌱',ic:'#E1F5EE'},
+    {id:'s9',name:'Find Your Co-op Player',sub:'Find someone to travel with',badge:'Social',bc:'#EEEDFE',bt:'#3C3489',icon:'🤝',ic:'#EEEDFE'}
+  ],
+  buffs:[
+    {id:'b1',name:'Temperance Perk',sub:'2 drinks max outside special occasions',badge:'Discipline',bc:'#E1F5EE',bt:'#085041',icon:'🍷',ic:'#E1F5EE'},
+    {id:'b2',name:'Deep Listener',sub:'Let people finish speaking',badge:'Wisdom',bc:'#EEEDFE',bt:'#3C3489',icon:'👂',ic:'#EEEDFE'},
+    {id:'b3',name:'40-Min Mind Cleanse',sub:'Daily meditation',badge:'Mind',bc:'#FBEAF0',bt:'#72243E',icon:'🧘',ic:'#FBEAF0'},
+    {id:'b4',name:'Present Moment Noticing',sub:'Breathe & blink awareness',badge:'Mindfulness',bc:'#FAEEDA',bt:'#633806',icon:'🌬️',ic:'#FAEEDA'}
+  ],
+  artifacts:[
+    {id:'a1',name:'Clear Vision Upgrade',sub:'Eye surgery SMILE/TPRK',badge:'+Vision',bc:'#E6F1FB',bt:'#0C447C',icon:'👁️',ic:'#E6F1FB'},
+    {id:'a2',name:'Mark of the Sea Turtle',sub:'Sea turtle tattoo',badge:'+Identity',bc:'#E1F5EE',bt:'#085041',icon:'🐢',ic:'#E1F5EE'},
+    {id:'a3',name:'The Alignment Arc',sub:'Complete Invisalign',badge:'+Presence',bc:'#E6F1FB',bt:'#0C447C',icon:'😁',ic:'#E6F1FB'},
+    {id:'a4',name:'First Property',sub:'Apartment in South Spain',badge:'+Net worth',bc:'#FAEEDA',bt:'#633806',icon:'🏠',ic:'#FAEEDA'}
+  ],
+  skills:[
+    {id:'sk1',name:'PN L1 Nutritionist',sub:'Precision Nutrition cert',ph:0,icon:'🥗',ic:'#EAF3DE'},
+    {id:'sk2',name:'ACC Certified Coach',sub:'Associate Certified Coach',ph:1,icon:'🎯',ic:'#EEEDFE'},
+    {id:'sk3',name:'Conversational Spanish',sub:'Normal conversation level',ph:2,icon:'💬',ic:'#E6F1FB'},
+    {id:'sk4',name:'Tai Chi',sub:'Ongoing long-term practice',ph:2,icon:'🌊',ic:'#E1F5EE'}
+  ],
+  engine:[
+    {id:'en1',name:'News AI Demo',sub:'Win: first real user',ph:0,win:'Being used by the first user',icon:'📰',ic:'#E6F1FB'},
+    {id:'en2',name:'NEAT first sell',sub:'',ph:3,icon:'✅',ic:'#EAF3DE'},
+    {id:'en3',name:'NEAT €10k monthly revenue',sub:'Core economic target',ph:2,icon:'💰',ic:'#FAEEDA'},
+    {id:'en4',name:'AI content pipeline',sub:'Automated content creation',ph:2,icon:'🤖',ic:'#EEEDFE'}
+  ],
+  regions:[
+    {id:'r1',flag:'🦘',name:'Australia',sub:'Main quest zone'},{id:'r2',flag:'🌋',name:'Azores',sub:'Atlantic archipelago'},
+    {id:'r3',flag:'🏞️',name:'Guizhou',sub:'Hidden province'},{id:'r4',flag:'🥝',name:'New Zealand',sub:'Edge of the world'}
+  ],
+  books:[
+    {id:'bk1',title:'Mating in Captivity'},{id:'bk2',title:'Talking to Strangers'},
+    {id:'bk3',title:'Thinking Fast and Slow'},{id:'bk4',title:'The Rosie Project'},
+    {id:'bk5',title:'Let Them Theory'},{id:'bk6',title:'Log Out Button'}
+  ],
+  comp:{en2:true,bk2:true,bk6:true},prog:{p4:10},
+  phases:{sk1:0,sk2:1,sk3:2,sk4:2,en1:0,en2:3,en3:2,en4:2},
+  qstatus:{},rv:{},notes:''
+};
+let S={};
+function load(){try{const r=localStorage.getItem(SK);if(r)S=JSON.parse(r);else reset();}catch(e){reset();}}
+function reset(){S={lists:JSON.parse(JSON.stringify(DL)),comp:{...DL.comp},prog:{...DL.prog},phases:{...DL.phases},qstatus:{},rv:{},notes:''};}
+function gl(k){return(S.lists&&S.lists[k])||DL[k]||[];}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>20)hist.shift();document.getElementById('undo-btn').disabled=false;}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}if(!hist.length)document.getElementById('undo-btn').disabled=true;editingId=null;reAll();showT('↩ Undone','purple');}
+function sv(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}showT('Saved','green');updateStats();}
+function showT(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'green');setTimeout(()=>t.classList.remove('show'),1500);}
+function gSt(id){return(S.qstatus&&S.qstatus[id])||'active';}
+function setSt(id,st,list){snap();S.qstatus=S.qstatus||{};S.qstatus[id]=st;closeMenus();rSec(list);sv();}
+function tQ(id){snap();S.comp=S.comp||{};S.comp[id]=!S.comp[id];const r=document.getElementById('r-'+id);const c=document.getElementById('c-'+id);if(r)r.classList.toggle('done',!!S.comp[id]);if(c)c.classList.toggle('on',!!S.comp[id]);sv();}
+function uP(id,v){snap();const n=Math.min(100,Math.max(0,parseInt(v)||0));S.prog=S.prog||{};S.prog[id]=n;const f=document.getElementById('pf-'+id);const i=document.getElementById('pi-'+id);const l=document.getElementById('pl-'+id);if(f)f.style.width=n+'%';if(i)i.value=n;if(l)l.textContent=n+'/100';sv();}
+function sPh(id,ph){snap();S.phases=S.phases||{};S.phases[id]=ph;for(let i=0;i<4;i++){const e=document.getElementById('ph-'+id+'-'+i);if(e)e.classList.toggle('on',i===ph);}sv();}
+function tR(id){snap();S.rv=S.rv||{};S.rv[id]=!S.rv[id];const c=document.getElementById('rc-'+id);const s=document.getElementById('rs-'+id);if(c)c.classList.toggle('v',!!S.rv[id]);if(s)s.textContent=S.rv[id]?'Visited ✓':'Not yet';sv();}
+function saveN(){S.notes=document.getElementById('wnotes').value;sv();}
+function closeMenus(){document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));}
+document.addEventListener('click',e=>{if(!e.target.closest('.actions'))closeMenus();});
+function togMenu(id){closeMenus();const m=document.getElementById('menu-'+id);if(m)m.classList.toggle('open');}
+function findItem(id){const lists=['main','personal','side','buffs','artifacts','skills','engine'];for(const list of lists){const items=gl(list);const item=items.find(x=>x.id===id);if(item)return{item,list};}return null;}
+function startEdit(id){if(editingId&&editingId!==id)cancelEdit(editingId);editingId=id;const found=findItem(id);if(!found)return;const{item}=found;const nameEl=document.getElementById('qn-'+id);const subEl=document.getElementById('qs-'+id);const ez=document.getElementById('ez-'+id);if(!nameEl||!ez)return;nameEl.style.display='none';if(subEl)subEl.style.display='none';ez.style.display='block';const ni=document.getElementById('ei-name-'+id);const si=document.getElementById('ei-sub-'+id);if(ni){ni.value=item.name;ni.focus();ni.select();}if(si)si.value=item.sub||'';}
+function saveEdit(id){const found=findItem(id);if(!found)return;const{item,list}=found;const ni=document.getElementById('ei-name-'+id);const si=document.getElementById('ei-sub-'+id);if(!ni)return;const nn=ni.value.trim();if(!nn)return;snap();S.lists=S.lists||{};if(!S.lists[list])S.lists[list]=[...DL[list]||[]];const idx=S.lists[list].findIndex(x=>x.id===id);if(idx>=0){S.lists[list][idx].name=nn;if(si)S.lists[list][idx].sub=si.value.trim();}editingId=null;rSec(list);sv();}
+function cancelEdit(id){editingId=null;const ne=document.getElementById('qn-'+id);const se=document.getElementById('qs-'+id);const ez=document.getElementById('ez-'+id);if(ne)ne.style.display='';if(se)se.style.display='';if(ez)ez.style.display='none';}
+function addQ(list){const i=document.getElementById('ai-'+list);const v=i.value.trim();if(!v)return;snap();const id=list+'_'+Date.now();S.lists=S.lists||{};if(!S.lists[list])S.lists[list]=[...DL[list]||[]];S.lists[list].push({id,name:v,sub:'',badge:'Quest',bc:'#F1EFE8',bt:'#444441',icon:'⭐',ic:'#F1EFE8'});i.value='';rSec(list);sv();}
+function addSk(list){const i=document.getElementById('ai-'+list);const v=i.value.trim();if(!v)return;snap();const id=list+'_'+Date.now();S.lists=S.lists||{};if(!S.lists[list])S.lists[list]=[...DL[list]||[]];S.lists[list].push({id,name:v,sub:'',ph:0,icon:'⭐',ic:'#F1EFE8'});i.value='';rSks(list);sv();}
+function addBk(){const i=document.getElementById('ai-book');const v=i.value.trim();if(!v)return;snap();S.lists=S.lists||{};if(!S.lists.books)S.lists.books=[...DL.books];S.lists.books.push({id:'bk_'+Date.now(),title:v});i.value='';rBks();sv();}
+function addReg(){const i=document.getElementById('ai-region');const v=i.value.trim();if(!v)return;snap();const pts=v.split(' ');const flag=pts[0];const name=pts.length>1?pts.slice(1).join(' '):v;S.lists=S.lists||{};if(!S.lists.regions)S.lists.regions=[...DL.regions];S.lists.regions.push({id:'r_'+Date.now(),flag,name,sub:'New region'});i.value='';rRegs();sv();}
+function delQ(list,id){snap();S.lists=S.lists||{};if(!S.lists[list])S.lists[list]=[...DL[list]||[]];S.lists[list]=S.lists[list].filter(x=>x.id!==id);closeMenus();rSec(list);sv();}
+function delSk(list,id){snap();S.lists=S.lists||{};if(!S.lists[list])S.lists[list]=[...DL[list]||[]];S.lists[list]=S.lists[list].filter(x=>x.id!==id);closeMenus();rSks(list);sv();}
+function delBk(id){snap();S.lists=S.lists||{};if(!S.lists.books)S.lists.books=[...DL.books];S.lists.books=S.lists.books.filter(x=>x.id!==id);rBks();sv();}
+function mkPill(st){if(st==='suspended')return`<span class="status-pill pill-suspended">suspended</span>`;if(st==='abandoned')return`<span class="status-pill pill-abandoned">abandoned</span>`;return'';}
+function mkEZ(q){return`<div id="ez-${q.id}" style="display:none;margin-top:4px"><input class="inline-edit" id="ei-name-${q.id}" type="text" placeholder="Name" onkeydown="if(event.key==='Enter')saveEdit('${q.id}');if(event.key==='Escape')cancelEdit('${q.id}')"><input class="inline-edit-sub" id="ei-sub-${q.id}" type="text" placeholder="Subtitle (optional)" onkeydown="if(event.key==='Enter')saveEdit('${q.id}');if(event.key==='Escape')cancelEdit('${q.id}')"><div class="edit-actions"><button class="ea-btn save" onclick="saveEdit('${q.id}')">Save</button><button class="ea-btn" onclick="cancelEdit('${q.id}')">Cancel</button></div></div>`;}
+function mkMenu(q,list){const st=gSt(q.id);const done=!!(S.comp&&S.comp[q.id]);return`<div class="actions"><button class="act-btn" onclick="togMenu('${q.id}')">•••</button><div class="menu" id="menu-${q.id}"><div class="mi" onclick="startEdit('${q.id}');closeMenus()">✏️ Edit name</div><div class="mdiv"></div>${done?`<div class="mi" onclick="tQ('${q.id}');closeMenus()">↩ Mark active</div>`:`<div class="mi" onclick="tQ('${q.id}');closeMenus()">✓ Complete</div>`}${st!=='suspended'?`<div class="mi" onclick="setSt('${q.id}','suspended','${list}')">⏸ Suspend</div>`:`<div class="mi" onclick="setSt('${q.id}','active','${list}')">▶ Reactivate</div>`}${st!=='abandoned'?`<div class="mi" onclick="setSt('${q.id}','abandoned','${list}')">✕ Abandon</div>`:`<div class="mi" onclick="setSt('${q.id}','active','${list}')">↩ Un-abandon</div>`}<div class="mdiv"></div><div class="mi danger" onclick="delQ('${list}','${q.id}')">🗑 Delete</div></div></div>`;}
+function mkQ(q,list){const done=!!(S.comp&&S.comp[q.id]);const st=gSt(q.id);const cur=(S.prog&&S.prog[q.id]!==undefined)?S.prog[q.id]:(q.cur||0);const icon=q.icon||'⭐';const ic=q.ic||'#F1EFE8';const d=document.createElement('div');d.className='qr'+(done?' done':'')+(st==='suspended'?' suspended':'')+(st==='abandoned'?' abandoned':'');d.id='r-'+q.id;let pr='';if(q.prog)pr=`<div class="pr"><div class="pb"><div class="pf" id="pf-${q.id}" style="width:${cur}%;background:#D85A30;"></div></div><input class="pi" id="pi-${q.id}" type="number" min="0" max="100" value="${cur}" onchange="uP('${q.id}',this.value)" onclick="event.stopPropagation()"><span style="font-size:10px;color:#aaa" id="pl-${q.id}">${cur}/100</span></div>`;d.innerHTML=`<div class="q-icon" style="background:${ic}">${icon}</div><div class="qi"><div class="qn" id="qn-${q.id}" onclick="startEdit('${q.id}')" title="Click to edit">${q.name}${mkPill(st)}</div>${q.sub!==undefined?`<div class="qs" id="qs-${q.id}" onclick="startEdit('${q.id}')">${q.sub||'<span style="color:#ccc;font-style:italic">Add subtitle…</span>'}</div>`:''}${mkEZ(q)}${pr}<span class="bdg" style="background:${q.bc};color:${q.bt}">${q.badge}</span></div><button class="chk${done?' on':''}" id="c-${q.id}" onclick="tQ('${q.id}')"></button>${mkMenu(q,list)}`;return d;}
+function rSec(list){if(list==='main'){rMain();return;}const el=document.getElementById('l-'+list);if(!el)return;el.innerHTML='';gl(list).forEach(q=>el.appendChild(mkQ(q,list)));}
+function rMain(){const el=document.getElementById('l-main');el.innerHTML='';gl('main').forEach((q,i)=>{const done=!!(S.comp&&S.comp[q.id]);const st=gSt(q.id);const icon=q.icon||'⭐';const ic=q.ic||'#EEEDFE';const w=document.createElement('div');w.style='display:flex;flex-direction:column;gap:3px';const r=document.createElement('div');r.className='qr'+(done?' done':'')+(st==='suspended'?' suspended':'')+(st==='abandoned'?' abandoned':'');r.id='r-'+q.id;r.innerHTML=`<div class="q-icon" style="background:${ic}">${icon}</div><div class="qi"><div class="qn" id="qn-${q.id}" onclick="startEdit('${q.id}')" title="Click to edit">${q.name}${mkPill(st)}</div><div class="qs" id="qs-${q.id}" onclick="startEdit('${q.id}')">${q.sub}</div>${mkEZ(q)}<span class="bdg" style="background:${q.bc};color:${q.bt}">${q.badge}</span></div><div class="mn">${i+1}</div><button class="chk${done?' on':''}" id="c-${q.id}" onclick="tQ('${q.id}')"></button>${mkMenu(q,'main')}`;w.appendChild(r);if(i<gl('main').length-1){const a=document.createElement('div');a.className='arr';a.textContent='↓ unlocks';w.appendChild(a);}el.appendChild(w);});}
+function rSks(list){const el=document.getElementById('l-'+list);el.innerHTML='';gl(list).forEach(s=>{const ph=(S.phases&&S.phases[s.id]!==undefined)?S.phases[s.id]:(s.ph||0);const done=!!(S.comp&&S.comp[s.id]);const st=gSt(s.id);const icon=s.icon||'⭐';const ic=s.ic||'#F1EFE8';const d=document.createElement('div');d.className='sc';if(st==='suspended')d.style.opacity='0.5';if(st==='abandoned')d.style.opacity='0.3';d.innerHTML=`<div class="sct"><div class="sk-left"><div class="q-icon" style="background:${ic};margin-top:0">${icon}</div><div style="flex:1;min-width:0"><div class="sn" id="qn-${s.id}" onclick="startEdit('${s.id}')" title="Click to edit"${done?' style="text-decoration:line-through;opacity:0.45"':''}>${s.name}${mkPill(st)}</div>${s.sub?`<div class="ss" id="qs-${s.id}" onclick="startEdit('${s.id}')">${s.sub}</div>`:''}<div id="ez-${s.id}" style="display:none;margin-top:4px"><input class="inline-edit" id="ei-name-${s.id}" type="text" placeholder="Name" onkeydown="if(event.key==='Enter')saveEdit('${s.id}');if(event.key==='Escape')cancelEdit('${s.id}')"><input class="inline-edit-sub" id="ei-sub-${s.id}" type="text" placeholder="Subtitle" onkeydown="if(event.key==='Enter')saveEdit('${s.id}');if(event.key==='Escape')cancelEdit('${s.id}')"><div class="edit-actions"><button class="ea-btn save" onclick="saveEdit('${s.id}')">Save</button><button class="ea-btn" onclick="cancelEdit('${s.id}')">Cancel</button></div></div></div></div><div style="display:flex;gap:5px;align-items:center"><button class="chk${done?' on':''}" id="c-${s.id}" onclick="tQ('${s.id}')" style="width:18px;height:18px;margin-top:0"></button><div class="actions" style="margin-top:0"><button class="act-btn" onclick="togMenu('${s.id}')">•••</button><div class="menu" id="menu-${s.id}"><div class="mi" onclick="startEdit('${s.id}');closeMenus()">✏️ Edit name</div><div class="mdiv"></div>${st!=='suspended'?`<div class="mi" onclick="setSt('${s.id}','suspended','${list}')">⏸ Suspend</div>`:`<div class="mi" onclick="setSt('${s.id}','active','${list}')">▶ Reactivate</div>`}${st!=='abandoned'?`<div class="mi" onclick="setSt('${s.id}','abandoned','${list}')">✕ Abandon</div>`:`<div class="mi" onclick="setSt('${s.id}','active','${list}')">↩ Un-abandon</div>`}<div class="mdiv"></div><div class="mi danger" onclick="delSk('${list}','${s.id}')">🗑 Delete</div></div></div></div></div><div class="phs">${PH.map((p,i)=>`<button class="ph ${PC[i]}${i===ph?' on':''}" id="ph-${s.id}-${i}" onclick="sPh('${s.id}',${i})">${p}</button>`).join('')}</div>${s.win?`<div class="wl">🎯 Win condition: <strong>${s.win}</strong></div>`:''}`;el.appendChild(d);});}
+function rRegs(){const el=document.getElementById('l-regions');el.innerHTML='';gl('regions').forEach(r=>{const v=!!(S.rv&&S.rv[r.id]);const d=document.createElement('div');d.className='rc'+(v?' v':'');d.id='rc-'+r.id;d.onclick=()=>tR(r.id);d.innerHTML=`<span style="font-size:20px">${r.flag}</span><div><div class="rn">${r.name}</div><div class="rsb" id="rs-${r.id}">${v?'Visited ✓':'Not yet'}</div></div>`;el.appendChild(d);});document.getElementById('wnotes').value=S.notes||'';}
+function rBks(){const el=document.getElementById('l-books');el.innerHTML='';gl('books').forEach((b,i)=>{const done=!!(S.comp&&S.comp[b.id]);const d=document.createElement('div');d.className='br'+(done?' done':'');d.id='r-'+b.id;d.innerHTML=`<button class="chk${done?' on':''}" id="c-${b.id}" onclick="tQ('${b.id}')" style="width:18px;height:18px;flex-shrink:0;margin-top:0"></button><span class="bn">${i+1}</span><span class="bt2">${b.title}</span>${done?'<span class="dtg">✅</span>':''}<button style="font-size:10px;color:#ccc;background:transparent;border:none;cursor:pointer;margin-left:4px" onclick="delBk('${b.id}')">✕</button>`;el.appendChild(d);});}
+function updateStats(){const all=[...gl('main'),...gl('personal'),...gl('side'),...gl('buffs'),...gl('artifacts')];const comp=all.filter(q=>S.comp&&S.comp[q.id]).length;const active=all.filter(q=>gSt(q.id)==='active'&&!(S.comp&&S.comp[q.id])).length;const books=gl('books').filter(b=>S.comp&&S.comp[b.id]).length;const regs=gl('regions').filter(r=>S.rv&&S.rv[r.id]).length;const pct=all.length>0?Math.round((comp/all.length)*100):0;document.getElementById('sc').textContent=comp;document.getElementById('st').textContent=active;document.getElementById('sb').textContent=books+'/'+gl('books').length;document.getElementById('sr').textContent=regs+'/'+gl('regions').length;document.getElementById('xpf').style.width=pct+'%';document.getElementById('xpl').textContent=pct+'%';}
+function reAll(){rMain();rSec('personal');rSec('side');rSec('buffs');rSec('artifacts');rSks('skills');rSks('engine');rRegs();rBks();updateStats();document.getElementById('undo-btn').disabled=hist.length===0;}
+function T(name){const names=['quests','skills','engine','artifacts','world','codex','future'];names.forEach(t=>{const e=document.getElementById('tab-'+t);if(e)e.classList.toggle('on',t===name);});document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',names[i]===name));}
+load();reAll();
+</script>
+</body>
+</html>
